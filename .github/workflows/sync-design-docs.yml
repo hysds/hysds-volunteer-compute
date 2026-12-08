@@ -1,0 +1,36 @@
+name: Sync design docs
+
+# Refreshes docs/design/ from the live Google Docs. Run it from the Actions tab
+# after the Google Docs change.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-design-docs.yml
+      - scripts/sync_design_docs.py
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export the Google Docs as Markdown
+        run: python scripts/sync_design_docs.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/design
+          if git diff --cached --quiet; then
+            echo "Design docs are already up to date."
+            exit 0
+          fi
+          git commit -m "Refresh design doc snapshots from Google Docs"
+          git push
