@@ -17,7 +17,7 @@ Rules for the agent:
 
 ## Our project in one paragraph
 
-We are building a proof of concept that runs selected, non-time-critical HySDS jobs on donated ("volunteer") computers instead of paid AWS instances, checks that results are correct, and only does so when it actually saves money. Workstreams and owners: backend verification and cost checks (Jeremiah); volunteer worker and execution (Ayden and Vraj); contributor dashboard (Vraj). The three design docs were sent to JPL on Dec 6–7, 2026 for the design review in the first week of January 2027; coding runs January to mid-April. Tasks are issues in this repo, tracked on the GitHub Project "HySDS Volunteer Compute Capstone" (github.com/users/JTrust-Process/projects/1; an org-owned project has been requested so it can be linked to the repo).
+We are building a proof of concept that runs selected, non-time-critical HySDS jobs on donated ("volunteer") computers instead of paid AWS instances, checks that results are correct, and only does so when it actually saves money. Workstreams and owners: backend verification and cost checks (Jeremiah); volunteer worker and execution (Ayden and Vraj); contributor dashboard (Vraj). The three design docs were sent to JPL on Dec 6–7, 2026 for the design review in the first week of January 2027; coding runs January to mid-April. Tasks are issues in this repo, tracked on the GitHub Project "HySDS Volunteer Compute Capstone" (github.com/orgs/hysds/projects/1; owned by the hysds org and linked to this repo).
 
 ## Repo layout
 
@@ -184,7 +184,7 @@ Still open as of Dec 7, 2026 (the design docs track each one):
 - HySDS LLM wiki: https://hysds.github.io/hysds-llm-wiki/
 - HySDS documentation: https://hysds.github.io
 - Team repo: https://github.com/hysds/hysds-volunteer-compute
-- Project board: https://github.com/users/JTrust-Process/projects/1
+- Project board: https://github.com/orgs/hysds/projects/1
 - Design docs (live versions in the PSU–JPL shared drive): [Verification & Cost Guardrail Design](https://docs.google.com/document/d/1LTZLziI5iay0HXWG8FHnCAGJkuCL1EKpJ0TypWE2tmA/edit), [Volunteer Worker and Execution Design](https://docs.google.com/document/d/1OAv1qhtwZrV3f_10yj3ARpHtNeTXjhmpcTk6BKKKOVA/edit), [Contributor Dashboard Design](https://docs.google.com/document/d/1B_xMWYwymElWIw6pTAkHJABPw8Xt2Ow5lyMqB_LTRos/edit)
 - RabbitMQ documentation: consumer acknowledgements and publisher confirms, dead lettering, consumer timeouts
 - Apptainer documentation: cgroups v2 resource limits for unprivileged users

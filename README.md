@@ -15,7 +15,7 @@ These are snapshots of the live Google Docs in the PSU–JPL shared drive, where
 ## Tracking
 
 - Work is tracked as [issues](https://github.com/hysds/hysds-volunteer-compute/issues) with milestones for the January design review and four monthly sprints (January to April 2027).
-- Board: [HySDS Volunteer Compute Capstone](https://github.com/users/JTrust-Process/projects/1).
+- Board: [HySDS Volunteer Compute Capstone](https://github.com/orgs/hysds/projects/1).
 
 ## For AI agents
 
