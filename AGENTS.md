@@ -1,6 +1,6 @@
 # HySDS Volunteer Compute: Context for Team AI Agents
 
-PSU Harrisburg × NASA/JPL volunteer compute capstone. First prepared Dec 2, 2026 from the public `hysds` GitHub org (hysds-framework v6.4.9, `hysds` core 3.3.8, Python 3.12+); updated Dec 7, 2026 with JPL's answers from the Dec 6–7 emails and tag-up. Claims about HySDS were checked against the code, and file paths are given so an agent can confirm them.
+PSU Harrisburg × NASA/JPL volunteer compute capstone. First prepared Dec 2, 2026 from the public `hysds` GitHub org (hysds-framework v6.4.9, `hysds` core 3.3.8, Python 3.12+); updated Dec 7, 2026 with JPL's answers from the Dec 6–7 emails and tag-up, and Dec 12, 2026 with the backend and hosting plan (no AWS unless needed). Claims about HySDS were checked against the code, and file paths are given so an agent can confirm them.
 
 ## How to use this file
 
@@ -30,7 +30,7 @@ We are building a proof of concept that runs selected, non-time-critical HySDS j
 | `LICENSE` | Apache 2.0, matching the HySDS repos |
 | `scripts/sync_design_docs.py`, `.github/workflows/sync-design-docs.yml` | Refresh `docs/design/` from the Google Docs: run "Sync design docs" in the Actions tab |
 
-Planned code layout (issue #1): `backend/`, `worker/`, `dashboard/`, plus `infra/` for the Terraform test backend (issue #26).
+Planned code layout (issue #1): `backend/`, `worker/`, `dashboard/`, plus `infra/` for the Docker Compose files that run the test backend (issue #26).
 
 ## Decisions from JPL (Dec 6–7, 2026)
 
@@ -42,7 +42,7 @@ Planned code layout (issue #1): `backend/`, `worker/`, `dashboard/`, plus `infra
 - **Containers.** Same HySDS images as on AWS. Rootless Podman by default, Docker where already installed, Apptainer for campus labs. Apptainer support for Verdi comes from JPL's HC-642 work for SWOT, starting mid-January 2027.
 - **Lowest priority.** `nice` covers CPU only. Memory uses four layers: admission check, a cgroup v2 hard cap through the runtime's `--memory` flag with swap off, `oom_score_adj 1000` so the job is killed first, and a watchdog on `/proc/pressure/memory`. Do not use `ulimit -v` (GPU programs reserve large virtual memory). Losing partial work on release is acceptable.
 - **GPUs.** JPL's GPU workloads target NVIDIA A100/V100, not Blackwell, so Prof. Reza's Blackwell workstation is out. The lab's Quadro RTX 6000 GPUs are for the GPU demo.
-- **Infusion.** Everything the project runs in the cloud must be reproducible infrastructure as code (Terraform assumed until JPL names its tool) so JPL can redeploy it.
+- **Infusion.** Everything the project runs must be reproducible from code in this repo so JPL can redeploy it. The team's plan is Docker Compose files, with an Apptainer option for the lab; if JPL wants the hand-off in its own deployment tool, such as Terraform, the team writes it for that tool.
 - **Dashboard.** Public, with privacy protections. TFLOPS tracked internally, not shown publicly. Any contributor map is opt-in and country level, after privacy and legal review. Volunteer features live in a portal kept separate from baseline services. JPL internal hosting is fine while prototyping; MAAP integration is revisited with Sujen (and possibly NASA HQ) after the prototype.
 
 ## Test environment
@@ -52,8 +52,8 @@ Planned code layout (issue #1): `backend/`, `worker/`, `dashboard/`, plus `infra
   - Home directories are NFS mounts from University Park. Put the worker, Apptainer cache and job directories on the local SSD.
   - Students also log in over SSH, so the idle check must look at other users' GPU processes and load, not just the console.
   - How the worker restarts after a reboot (systemd user service with lingering, or cron `@reboot`) is still to settle with PSU IT.
-- **Team laptops.** A second, independent owner for result comparison, and a worker behind a home router to test NAT.
-- **Backend.** The lab is not reachable from the internet, so the backend workers call home to must be in the cloud: Sujen's dev cluster if available, otherwise the team's AWS free-tier accounts. PSU is not funding cloud costs.
+- **Team laptops.** MacBooks on Apple Silicon (ARM64). They are the development backend in January (the HySDS quick-start in a Linux VM with 16 GB RAM and 4+ CPUs), a second, independent owner for result comparison, and a worker behind a home router to test NAT. x86_64 job images run under emulation in the VM; which architectures the AIRS image is built for is still open.
+- **Backend.** The backend only has to be reachable from every worker, not from the whole internet. Options, in order: one W210A lab machine (lab workers reach it over the campus network, laptops on campus or through the PSU VPN; pending PSU IT approval, expected in early January), Sujen's dev cluster, or AWS as a paid fallback. The team wants to avoid AWS. Prof. Reza offered about $500 for AWS (Dec 8), to be used only as a reserve; a fallback estimate is about $175 for January to April with one t3.xlarge stopped between sessions.
 
 ## Contributing to HySDS core (Gerald, Dec 7)
 
@@ -137,7 +137,7 @@ The `hello-world` folder in `hysds-quick-start` is the smallest complete example
 - **Queue handling** is designed in the verification doc (issue #24, FR-15, tests T-16 and T-17). Never acknowledge a candidate message before its next queue has confirmed the publish.
 - **Volunteer machines have no `ec2_instance_type`.** Cost and fairness comparisons need our own field describing the volunteer's hardware.
 - **Results to compare** are the products recorded in `products_staged` and indexed in GRQ, checked with JPL's existing tolerance tools.
-- **Test backend** as Terraform (issue #26), on Sujen's dev cluster or the team's AWS free-tier accounts.
+- **Test backend** as Docker Compose files (issue #26), on a W210A lab machine or Sujen's dev cluster, with a team laptop as the development backend in January and AWS only as a paid fallback.
 
 ### Volunteer worker and execution (Ayden and Vraj)
 
@@ -153,7 +153,7 @@ The `hello-world` folder in `hysds-quick-start` is the smallest complete example
 
 - **Data sources:** Mozart OpenSearch (`job_status-current`, `worker_status-*`, `event_status-*`), metrics OpenSearch (`logstash-*` job_info documents, one per attempt), cost documents (`job-cost-attribution-*`) and the credit ledger from the verification service.
 - **Stack:** React with TypeScript, Vite, Recharts, TanStack Query, and a small read-only FastAPI service in front of OpenSearch.
-- **Hosting** (issue #27): GitHub Pages from this repo on mock data in January and February, then S3, CloudFront and Lambda in Terraform from March.
+- **Hosting** (issue #27): GitHub Pages from this repo throughout, at no cost. Mock data in January and February; from March the backend publishes the public totals to the site as static JSON files on a schedule. The signed-in JPL view uses the read-only API next to the backend, so on a lab machine it works only on campus or the PSU VPN until JPL hosting is available. S3, CloudFront and Lambda are a fallback only.
 - **Existing UIs:** `hysds_ui` (React) and the OpenSearch Dashboards saved objects in `hysds-quick-start/dashboards`. Match their terms so JPL users recognize the numbers.
 - **Never show `execute_node` or `public_ip`.** Use an anonymous volunteer ID or a display name the volunteer chooses.
 
@@ -164,18 +164,18 @@ The `hello-world` folder in `hysds-quick-start` is the smallest complete example
 
 ## Open questions for JPL
 
-Still open as of Dec 7, 2026 (the design docs track each one):
+Still open as of Dec 12, 2026 (the design docs track each one):
 
 - Which AIRS job to start with, its reference outputs and typical input size.
 - Which instance types the cost baseline uses, and which egress rate applies.
 - Access to JPL's tolerance-checking tools and their settings for the first product.
-- Sujen's dev cluster or the team's AWS free-tier accounts for the test backend.
+- Where the test backend runs: a W210A lab machine (waiting on PSU IT) or Sujen's dev cluster.
 - Where the volunteer queues live (a separate RabbitMQ virtual host or instance), and whether a volunteer Redis with a relay into Mozart is acceptable.
 - Whether HySDS deployments use classic or quorum queues, and how MAAP would expose the volunteer option.
 - Where the validation record lives on the job record, and how the canonical result is published.
 - Which container registry holds approved images, and how they are signed.
 - The longest job JPL would send to volunteers (MAAP's DPS caps jobs at 24 hours).
-- Which deployment tool JPL uses (Terraform is assumed), and whether JPL hosting is available for the dashboard.
+- Whether JPL wants the hand-off in its own deployment tool (such as Terraform) instead of Docker Compose, and whether JPL hosting is available for the dashboard.
 - Rules for NASA and JPL names or logos on a public page.
 
 ## Sources
