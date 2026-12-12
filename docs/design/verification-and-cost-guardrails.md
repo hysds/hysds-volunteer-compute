@@ -1,6 +1,6 @@
 # Volunteer Compute — Verification & Cost Guardrail Design
 
-> Snapshot of the [Google Doc](https://docs.google.com/document/d/1LTZLziI5iay0HXWG8FHnCAGJkuCL1EKpJ0TypWE2tmA/edit) as of Dec 8, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
+> Snapshot of the [Google Doc](https://docs.google.com/document/d/1LTZLziI5iay0HXWG8FHnCAGJkuCL1EKpJ0TypWE2tmA/edit) as of Dec 12, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
 
 Dec 1, 2026 
 
@@ -285,7 +285,7 @@ spring 2027 plan · 4 phases, 2 milestones
 
 | Phase | Deliverables | Exit evidence | Needs from others |
 | :---- | :---- | :---- | :---- |
-| January | Repo and adapter skeleton; cost evaluator with fixed test prices; exact and normalized comparator; one golden job measured end to end | Repeatable measured run; T-1 to T-3 pass | A small AIRS job with reference outputs (Hook); a test backend (JPL dev cluster or AWS); a worker that runs one job (Ayden) |
+| January | Repo and adapter skeleton; cost evaluator with fixed test prices; exact and normalized comparator; one golden job measured end to end | Repeatable measured run; T-1 to T-3 pass | A small AIRS job with reference outputs (Hook); a test backend (a W210A lab machine or JPL's dev cluster); a worker that runs one job (Ayden) |
 | February | Replica planner, validator and quorum, credit ledger, metrics feed, validation record on the job | A job goes dispatch, verify, credit; an uneconomic job is held back; a wrong result is flagged | Result manifest (Ayden, Vraj); dashboard contract (Vraj) |
 | March | Canaries, trust and quarantine, tolerance comparator, adaptive replication, fault tests, cost assessment | All tests in the plan pass; measured vs estimated savings report | JPL tolerances; a second golden dataset for canary rotation |
 | April | Fixes, documentation, demo script, test evidence, infusion plan with infrastructure as code | A teammate reproduces the demo from the docs | Confirmed PSU deadline |
@@ -302,7 +302,7 @@ Hook answered parts of the first four on Dec 6; what remains of them still block
 * ☐ **Validation record.** Where on the HySDS job record should it live: new fields on the job status document, or a separate index?  
 * ☐ **Publishing.** Should the adapter call dataset ingest directly, or submit a small HySDS publish job for the canonical result?  
 * ☐ **Owner identity.** What check at worker registration is enough to treat two workers as different owners?  
-* ☐ **Environment.** Workers run on the Penn State Harrisburg Linux lab (37 workstations each with a Quadro RTX 6000 GPU, pending PSU IT approval) and the team's own computers. The backend has to be reachable from the internet, so it needs a cloud host: Sujen's dev cluster, or the team's own AWS free-tier accounts, deployed as reproducible infrastructure as code so JPL can redeploy it (Hook, Dec 7). Which should we use for spring testing?
+* ☐ **Environment.** Workers run on the Penn State Harrisburg Linux lab (37 workstations each with a Quadro RTX 6000 GPU, pending PSU IT approval) and the team's own computers. The backend only has to be reachable from every worker, not from the whole internet. Options, in order of preference: one W210A lab machine, which lab workers reach over the campus network and team laptops reach on campus or through the PSU VPN (pending PSU IT approval); Sujen's dev cluster; or AWS as a paid fallback. Whichever host runs it, the backend is defined as code in the team repository (Docker Compose files), so JPL can redeploy it (Hook, Dec 7). Is Sujen's dev cluster available for spring testing?
 
 ## Sources
 * [Penn State Capstone Project Meeting Notes](https://docs.google.com/document/d/12-ZkZKl-rN0Jg58WucUEG9DlWuZ8DC87nXyNRL3RSb8/edit): original proposal and the Oct 19 to Nov 30 tag-ups (PSU–JPL shared drive)  

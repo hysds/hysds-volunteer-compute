@@ -1,6 +1,6 @@
 # Volunteer Worker and Execution Design
 
-> Snapshot of the [Google Doc](https://docs.google.com/document/d/1OAv1qhtwZrV3f_10yj3ARpHtNeTXjhmpcTk6BKKKOVA/edit) as of Dec 8, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
+> Snapshot of the [Google Doc](https://docs.google.com/document/d/1OAv1qhtwZrV3f_10yj3ARpHtNeTXjhmpcTk6BKKKOVA/edit) as of Dec 12, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
 
 **Owners:** Ayden McInerney, Vraj Patel. **Reviewer:** Jeremiah Allu. **Status:** working draft for the first-week-of-January design review with JPL. Comments welcome anywhere.  
 Companion docs: [Verification and Cost Guardrail Design](https://docs.google.com/document/d/1LTZLziI5iay0HXWG8FHnCAGJkuCL1EKpJ0TypWE2tmA/edit) (Jeremiah) and [Contributor Dashboard Design](https://docs.google.com/document/d/1B_xMWYwymElWIw6pTAkHJABPw8Xt2Ow5lyMqB_LTRos/edit) (Vraj).
@@ -245,17 +245,18 @@ First version: Linux on x86\_64 (Ubuntu 22.04 and 24.04, RHEL 8 and 9 compatible
 | :---- | :---- | :---- |
 | Penn State Harrisburg Linux lab (Sun Lab), rooms W210 and W210A | 37 Dell Precision 5820 workstations: Xeon W-2245 (16 threads), 125 GB RAM, Quadro RTX 6000 (24 GB), Ubuntu 22.04 LTS, 2 TB local SSD with about 1.5 TB free. No root, but unprivileged Apptainer works with GPU access. Outbound connections are unrestricted, at the machine and university firewalls (PSU IT, Dec 7). The GPUs suit the GPU demo Hook asked for (Dec 6). | PSU IT (Kevin Myer) is testing the design on development machines before we start (Dec 7\) |
 | Prof. Reza's NVIDIA Blackwell workstation | Research GPU machine, but the GPU code in the job containers has not been adapted for its Blackwell GPUs yet | Not used for now |
-| Team laptops | Workers under a second owner for result comparison, Linux VMs for development, and a worker behind a home router to test NAT | Available |
-| AWS instances | Extra workers under a separate owner; Sujen confirmed AWS machines are fine for testing (Nov 30\) | Team AWS free-tier accounts, if JPL's dev cluster is not available |
+| Team laptops | Workers under a second owner for result comparison, a development backend (the HySDS quick-start in a Linux VM with 16 GB of RAM and 4+ CPUs), and a worker behind a home router to test NAT. The team's MacBooks are Apple Silicon (ARM64), so x86\_64 job images run under emulation in the VM; which architectures the AIRS image is built for is still open | Available |
+| AWS instances | Extra workers under a separate owner; Sujen confirmed AWS machines are fine for testing (Nov 30\) | Paid fallback only, if neither the lab nor JPL's dev cluster can host the tests. The team laptops already give a second owner |
 
-The demo needs at least two workers with different owners for result comparison: for example lab machines under one owner and an AWS or laptop worker under another.
+The demo needs at least two workers with different owners for result comparison: for example lab machines under one owner and a laptop worker under another.
 
 **Running on the lab (PSU IT, Dec 7).** What PSU IT told us, and how the worker fits it:
 
 * Machines: workers run on the W210A machines (the alpha lab), where PSU IT keeps research jobs. The team gives PSU IT the list of machines in use, so patch reboots can be planned around running jobs.  
 * Storage: home directories are NFS mounts from University Park, so the worker, its Apptainer image cache and job directories go on the local SSD instead.  
 * Reboots: a few critical patches need an immediate reboot. The running job is lost but returns to its queue, because the worker never acknowledged it. How the worker restarts after a reboot is still to settle with PSU IT: a systemd user service with lingering (an administrator enables it), a cron @reboot entry, or a tmux session started by hand, which does not survive a reboot.  
-* Sharing machines: students usually train on a single machine. If other users' work keeps pausing a worker, it is moved to a free machine.
+* Sharing machines: students usually train on a single machine. If other users' work keeps pausing a worker, it is moved to a free machine.  
+* Backend: if PSU IT agrees, the volunteer RabbitMQ, Redis and portal run on one W210A machine, and lab workers reach it over the campus network. Team laptops reach it on campus or through the PSU VPN. A patch reboot of that machine stops the backend for a few minutes; workers reconnect and unfinished jobs return to their queues.
 
 ## Security risks
 Threats on the worker side. Threats to results (fabricated outputs, collusion, credit farming) are covered in the verification doc.
@@ -325,7 +326,7 @@ January to mid-April, at about 10 hours a week per person. The verification work
 
 | Phase | Deliverables | Exit evidence | Needs from others |
 | :---- | :---- | :---- | :---- |
-| January | hysds-quick-start running the hello-world job. Volunteer mode for Verdi: separate RabbitMQ virtual host and Redis user, host facts removed, WebDAV off, outputs to a staging prefix. One owner queue set up by hand. | One golden job runs end to end from an owner queue on one Linux machine; WT-4, WT-5 and WT-9 pass | A small AIRS job with reference outputs (Hook); a test backend (JPL dev cluster or AWS); replica message format (Jeremiah) |
+| January | hysds-quick-start running the hello-world job. Volunteer mode for Verdi: separate RabbitMQ virtual host and Redis user, host facts removed, WebDAV off, outputs to a staging prefix. One owner queue set up by hand. | One golden job runs end to end from an owner queue on one Linux machine; WT-4, WT-5 and WT-9 pass | A small AIRS job with reference outputs (Hook); a test backend (a W210A lab machine or JPL's dev cluster); replica message format (Jeremiah) |
 | February | Portal registration and per-worker credentials, owner limits and idle check, telemetry relay into Mozart, two workers with different owners. This is the agreed point for Vraj to move to the dashboard. | A job is replicated to two owners and validated; WT-1 to WT-3, WT-8, WT-10 and WT-19 pass | Replica routing in the verification service (Jeremiah); JPL guidance on the volunteer RabbitMQ and Redis |
 | March | Apptainer support from JPL's HC-642 work, a GPU job on the lab's RTX 6000s, failure, NAT and security tests, lab trial if approved | All tests in the plan pass on at least two runtimes | PSU IT approval; a GPU algorithm for the demo (JPL); HC-642 progress (Michael Cayanan) |
 | April | Installer, documentation, demo script, test evidence, and infrastructure as code for the volunteer RabbitMQ and Redis so JPL can redeploy them | A teammate installs and registers a worker from the docs alone | Confirmed PSU deadline |

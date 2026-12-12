@@ -1,6 +1,6 @@
 # Contributor Dashboard Design
 
-> Snapshot of the [Google Doc](https://docs.google.com/document/d/1B_xMWYwymElWIw6pTAkHJABPw8Xt2Ow5lyMqB_LTRos/edit) as of Dec 8, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
+> Snapshot of the [Google Doc](https://docs.google.com/document/d/1B_xMWYwymElWIw6pTAkHJABPw8Xt2Ow5lyMqB_LTRos/edit) as of Dec 12, 2026. The Google Doc is the live version that JPL reviews and comments on, so edit it there and refresh this copy with the Sync design docs workflow.
 
 **Owner:** Vraj Patel. **Reviewer:** Ayden McInerney. **Status:** working draft for the first-week-of-January design review with JPL. Comments welcome anywhere.  
 Companion docs: [Verification and Cost Guardrail Design](https://docs.google.com/document/d/1LTZLziI5iay0HXWG8FHnCAGJkuCL1EKpJ0TypWE2tmA/edit) (Jeremiah) and [Volunteer Worker and Execution Design](https://docs.google.com/document/d/1OAv1qhtwZrV3f_10yj3ARpHtNeTXjhmpcTk6BKKKOVA/edit) (Ayden, Vraj).
@@ -170,20 +170,20 @@ Public pages show only what a volunteer chooses to share. Hook said public engag
 | Option | Fits | Watch out for |
 | :---- | :---- | :---- |
 | JPL internal hosting | Closest to infusion; Hook offered it for prototyping | Needs JPL accounts for the team |
-| AWS always-free services: S3 and CloudFront for the site, Lambda behind a function URL for the API | Same cloud as HySDS, so the same Terraform carries over to JPL. CloudFront includes 1 TB of transfer and 10 million requests a month free, and Lambda 1 million requests | Needs an AWS account; the API still has to reach OpenSearch on the test backend |
-| GitHub Pages, served from the team repository in the hysds org, with the API next to the test backend | Free and quick for a public static site built by GitHub Actions. The repository moved to the hysds org on Dec 7, so the site stays with JPL | Free only for public repositories; soft limit of 100 GB of traffic a month; JPL would still need its own hosting for the API |
+| AWS always-free services: S3 and CloudFront for the site, Lambda behind a function URL for the API | Same cloud as HySDS in production. CloudFront includes 1 TB of transfer and 10 million requests a month free, and Lambda 1 million requests | Paid once past the free allowances and needs an AWS account, so it is a fallback only; the API still has to reach OpenSearch on the test backend |
+| GitHub Pages, served from the team repository in the hysds org, with the API next to the test backend | Free and quick for a public static site built by GitHub Actions. The repository moved to the hysds org on Dec 7, so the site stays with JPL | Free only for public repositories; soft limit of 100 GB of traffic a month; the signed-in JPL view still needs the API next to the test backend |
 | Vercel Hobby | Fastest to set up | Limited to personal, non-commercial use, and does not carry over to JPL |
 
-**Plan:** GitHub Pages or JPL hosting while the dashboard runs on mock data (January and February), then the AWS setup from March, when it reads the live feed. That AWS version is the one JPL would infuse.
+**Plan:** GitHub Pages throughout, at no cost. In January and February the site runs on mock data. From March the backend publishes the public totals to the site as static JSON files on a schedule, so public pages need no server and nothing outside campus has to reach the backend. The signed-in JPL view uses the read-only API next to the backend, so until JPL hosting is available it is reachable only where the backend is (on campus, for a lab machine). The Docker Compose setup below is what JPL would infuse.
 
-**Reproducible deployment.** Everything the project runs in the cloud is defined as code in the team repository (hysds/hysds-volunteer-compute since Dec 7), so JPL can redeploy it in their own account:
+**Reproducible deployment.** Everything the project runs is defined as code in the team repository (hysds/hysds-volunteer-compute since Dec 7), so JPL can redeploy it on its own infrastructure:
 
-1. Terraform modules for the test backend (HySDS plus the volunteer RabbitMQ and Redis), the verification service and the dashboard (S3 bucket, CloudFront distribution, API function). Account, region and domain are variables.  
+1. Docker Compose files for the test backend (HySDS plus the volunteer RabbitMQ and Redis), the verification service and the dashboard API, with an Apptainer option for the lab. Hosts, ports and secrets are settings, not code.  
 2. Container images for the API and services, built by GitHub Actions on every merge and tagged by commit.  
 3. A Docker Compose file that runs the dashboard, the API and an OpenSearch container with mock data on a laptop.  
-4. An infusion guide: prerequisites, the terraform plan and apply steps, which secrets to supply, and how to tear everything down.
+4. An infusion guide: prerequisites, how to start and stop each piece, which secrets to supply, and how to tear everything down.
 
-Terraform is an assumption until JPL says which tool its own HySDS deployments use.
+If JPL wants the hand-off in the tool its own HySDS deployments use, such as Terraform, the team will write it for that tool. This is an open question for JPL.
 
 ## Security risks
 Threats to the dashboard. Threats to the credit itself are covered in the verification doc.
