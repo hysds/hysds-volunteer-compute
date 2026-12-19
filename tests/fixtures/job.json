@@ -1,0 +1,78 @@
+{
+  "schema": "example-1",
+  "parent_job_id": "P1",
+  "generation": 1,
+  "deadline": "2027-01-10T12:30:00Z",
+  "image_digest": "sha256:c86e00657132b69342d355ba069b18a1a9814205f26895495093738bb03b3e79",
+  "signature_ref": "fixture-only",
+  "input_sha256": "c96c6d5be8d08a12e7b5cdc1b207fa6b2430974c86803d8891675e76fd992c20",
+  "assignments": [
+    {
+      "assignment_id": "R1",
+      "worker_id": "W1",
+      "owner_alias": "O1",
+      "attempt_id": "A1",
+      "stage": "stage/P1/R1/"
+    },
+    {
+      "assignment_id": "R2",
+      "worker_id": "W2",
+      "owner_alias": "O2",
+      "attempt_id": "A2",
+      "stage": "stage/P1/R2/"
+    }
+  ],
+  "events": [
+    {
+      "kind": "manifest",
+      "assignment_id": "R1",
+      "attempt_id": "A1",
+      "worker_id": "W1",
+      "elapsed_seconds": 300,
+      "bytes_pulled": 5,
+      "exit_code": 0,
+      "platform": "linux-x86_64",
+      "output": {
+        "path": "stage/P1/R1/result",
+        "size": 6,
+        "sha256": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+      }
+    },
+    {
+      "kind": "manifest",
+      "assignment_id": "R2",
+      "attempt_id": "A2",
+      "worker_id": "W2",
+      "elapsed_seconds": 300,
+      "bytes_pulled": 5,
+      "exit_code": 0,
+      "platform": "linux-x86_64",
+      "output": {
+        "path": "stage/P1/R2/result",
+        "size": 6,
+        "sha256": "f6a214f7a5fcda0c2cee9660b7fc29f5649e3c68aad48e20e950137c98913a68"
+      }
+    },
+    {
+      "kind": "validated",
+      "profile": "fixture-exact"
+    },
+    {
+      "kind": "published",
+      "receipt": "mock-1"
+    },
+    {
+      "kind": "settled",
+      "assignment_id": "R1"
+    },
+    {
+      "kind": "settled",
+      "assignment_id": "R2"
+    }
+  ],
+  "public": {
+    "verified_jobs": 1,
+    "settled_seconds": 600,
+    "as_of": "2027-01-10T12:15:00Z"
+  }
+}

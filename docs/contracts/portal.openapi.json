@@ -1,0 +1,209 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Volunteer registration proposal",
+    "version": "0.1.0",
+    "description": "Draft only. Identity, enrollment, expiration and rotation need approval. Never log credential bundles."
+  },
+  "paths": {
+    "/workers/register": {
+      "post": {
+        "operationId": "registerWorker",
+        "responses": {
+          "201": {
+            "description": "Worker scoped response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed"
+          },
+          "401": {
+            "description": "Unknown or expired credential"
+          },
+          "403": {
+            "description": "Denied"
+          },
+          "409": {
+            "description": "Already redeemed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enrollment_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "enrollment_token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workers/{id}/rotate": {
+      "post": {
+        "operationId": "rotateWorker",
+        "responses": {
+          "200": {
+            "description": "Worker scoped response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed"
+          },
+          "401": {
+            "description": "Unknown or expired credential"
+          },
+          "403": {
+            "description": "Denied"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "worker": []
+          }
+        ]
+      }
+    },
+    "/workers/{id}/state": {
+      "get": {
+        "operationId": "stateWorker",
+        "responses": {
+          "200": {
+            "description": "Worker scoped response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed"
+          },
+          "401": {
+            "description": "Unknown or expired credential"
+          },
+          "403": {
+            "description": "Denied"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "worker": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "worker": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Bundle": {
+        "type": "object",
+        "properties": {
+          "worker_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "portal_token": {
+            "type": "string",
+            "minLength": 1
+          },
+          "broker_credential": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redis_credential": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "worker_id",
+          "portal_token",
+          "broker_credential",
+          "redis_credential",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "State": {
+        "type": "object",
+        "properties": {
+          "worker_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "quarantined",
+              "revoked"
+            ]
+          }
+        },
+        "required": [
+          "worker_id",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
